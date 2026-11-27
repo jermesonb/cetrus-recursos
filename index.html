@@ -33,12 +33,13 @@ body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-h
 .sidebar{background:var(--bg2);border-right:1px solid var(--bd);display:flex;flex-direction:column;overflow-y:auto}
 .sbs{padding:16px;border-bottom:1px solid var(--bd)}
 .sbl{font-size:10px;font-weight:600;color:#fff;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
-.mpills{display:flex;flex-direction:column;gap:2px}
-.mpill{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:var(--rs);cursor:pointer;border:none;background:transparent;color:var(--t2);font-family:'DM Sans',sans-serif;font-size:13px;width:100%;text-align:left;transition:background .15s}
-.mpill:hover{background:var(--bg3);color:var(--t1)}
-.mpill.active{background:var(--gdim);color:var(--green);font-weight:500}
-.mcnt{font-size:10px;background:var(--bg3);padding:2px 6px;border-radius:10px;color:var(--t3);font-family:'DM Mono',monospace}
-.mpill.active .mcnt{background:rgba(45,212,160,.2);color:var(--green)}
+/* Navegação compacta de mês */
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px;background:var(--gdim);border-radius:var(--rs);padding:4px}
+.mnlbl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--green);white-space:nowrap}
+.mnbtn{background:transparent;border:none;color:var(--t2);border-radius:5px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:background .15s,color .15s;flex-shrink:0}
+.mnbtn:hover{background:rgba(45,212,160,.2);color:var(--green)}
+.mcnt{font-size:10px;background:rgba(45,212,160,.2);padding:2px 6px;border-radius:10px;color:var(--green);font-family:'DM Mono',monospace}
+.mcnt.zero{background:var(--bg3);color:var(--t3)}
 .cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .ch{font-size:9px;font-weight:600;color:var(--t3);text-align:center;padding:3px 0;text-transform:uppercase}
 .cd{font-size:11px;text-align:center;padding:5px 2px;border-radius:4px;cursor:pointer;color:var(--t3);line-height:1;font-family:'DM Mono',monospace;border:none;background:transparent;width:100%;transition:background .15s}
@@ -84,7 +85,7 @@ body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-h
 .speri .ti-moon{color:#c4b5fd}
 .sbar{width:3px;border-radius:2px;align-self:stretch;min-height:28px}
 .scurso{font-size:12px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
-.stags{display:flex;gap:3px;margin-top:3px;flex-wrap:wrap}
+.stags{display:flex;gap:3px;margin-top:3px;flex-wrap:wrap;align-items:center}
 .tag{font-size:10px;padding:2px 6px;border-radius:10px;font-weight:500;display:inline-flex;align-items:center;gap:2px}
 .tag i{font-size:10px}
 .tnb{background:var(--gdim);color:var(--green)}
@@ -100,6 +101,13 @@ body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-h
 .trx{background:var(--skdim);color:var(--sky)}
 .twarn{background:var(--adim);color:var(--amber)}
 .tloc{background:var(--adim);color:var(--amber);font-size:9px;padding:1px 4px;border-radius:4px}
+/* Botão "Entrar na aula" na linha do tempo */
+.tlink{background:var(--bdim);color:var(--blue);border:1px solid rgba(91,156,246,.35);text-decoration:none;margin-left:4px;transition:background .15s,color .15s;position:relative;z-index:2}
+.tlink:hover{background:rgba(91,156,246,.28);color:#fff}
+.tlink.meet{background:var(--gdim);color:var(--green);border-color:rgba(45,212,160,.35)}
+.tlink.meet:hover{background:rgba(45,212,160,.25);color:#fff}
+.tlink.off{background:rgba(255,255,255,.05);color:var(--t3);border-color:transparent;cursor:default}
+.tlink.off:hover{background:rgba(255,255,255,.05);color:var(--t3)}
 .ssala{font-size:10px;color:#fff;text-align:right;min-width:80px;max-width:160px;font-family:'DM Mono',monospace;padding-left:6px;line-height:1.35}
 /* Salas */
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
@@ -172,9 +180,7 @@ body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-h
   .content{display:block;height:auto;overflow:visible}
   .sidebar{flex-direction:column;max-height:none;overflow:visible;border-right:none;border-bottom:1px solid var(--bd)}
   .sbs{border-right:none;min-width:0}
-  .mpills{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
-  .mpill{width:auto;flex-shrink:0;white-space:nowrap;gap:8px}
-  .cgrid{max-width:340px}
+  .mnav,.cgrid{max-width:340px}
   .main{overflow:visible;padding:14px}
   .metrics{grid-template-columns:repeat(2,1fr)}
   .dnav-right{align-items:flex-start;width:100%}
@@ -214,8 +220,11 @@ body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-h
   </header>
   <div class="content">
     <aside class="sidebar">
-      <div class="sbs"><div class="sbl">Mês</div><div class="mpills" id="mpills"></div></div>
-      <div class="sbs"><div class="sbl">Calendário</div><div class="cgrid" id="cgrid"></div></div>
+      <div class="sbs">
+        <div class="sbl">Calendário</div>
+        <div class="mnav" id="mnav"></div>
+        <div class="cgrid" id="cgrid"></div>
+      </div>
     </aside>
     <main class="main">
       <div class="dnav">
@@ -390,7 +399,7 @@ function recInfo(rec) {
   if (r.includes('transmiss'))   return {i:'ti-broadcast',     c:'ttr', l:'Transmiss\u00e3o'};
   if (r.includes('c\u00e2mera')) return {i:'ti-camera',        c:'tcam',l:'C\u00e2mera'};
   if (r.includes('monitor'))     return {i:'ti-device-desktop',c:'tmon',l:'Monitor'};
-  if (r.includes('microfone'))   return {i:'ti-microphone',    c:'tmic',l:'Microfone'};
+  if (r.includes('microfone'))   return {i:'ti-headset',       c:'tmic',l:'Microfone de Cabe\u00e7a (Xuxa)'};
   if (r.includes('focusrite'))   return {i:'ti-music',         c:'tmic',l:'Focusrite'};
   if (r.includes('simman'))      return {i:'ti-stethoscope',   c:'toth',l:'SimMan'};
   if (r.includes('tablet'))      return {i:'ti-device-ipad',   c:'toth',l:'Tablet'};
@@ -482,21 +491,27 @@ function setFilter(f){
   renderDay(); renderZoom();
 }
 
-function renderAll(){renderPills();renderCal();renderDay();renderZoom();}
+function renderAll(){renderMonthNav();renderCal();renderDay();renderZoom();}
 
-function renderPills(){
-  document.getElementById('mpills').innerHTML=Object.keys(availYMs).sort().map(function(ym){
-    const parts=ym.split('-'), y=parts[0], m=parts[1];
-    const days=Object.keys(byDate).filter(function(d){return d.startsWith(ym);}).length;
-    return '<button class="mpill '+(ym===selMonth?'active':'')+'" onclick="selMon(\''+ym+'\')">'+MLBL[+m]+' '+y+'<span class="mcnt">'+days+'d</span></button>';
-  }).join('');
+// ── Navegação compacta de mês (‹ Mês Ano ›) ────────────────────────────────
+function renderMonthNav(){
+  const parts=selMonth.split('-'), y=parts[0], m=parts[1];
+  const days=Object.keys(byDate).filter(function(d){return d.startsWith(selMonth);}).length;
+  document.getElementById('mnav').innerHTML=
+    '<button class="mnbtn" onclick="shiftMonth(-1)" title="M\u00eas anterior" aria-label="M\u00eas anterior"><i class="ti ti-chevron-left"></i></button>'+
+    '<div class="mnlbl">'+MLBL[+m]+' '+y+'<span class="mcnt'+(days?'':' zero')+'">'+days+'d</span></div>'+
+    '<button class="mnbtn" onclick="shiftMonth(1)" title="Pr\u00f3ximo m\u00eas" aria-label="Pr\u00f3ximo m\u00eas"><i class="ti ti-chevron-right"></i></button>';
+}
+function shiftMonth(dir){
+  const p=selMonth.split('-'), dt=new Date(+p[0],+p[1]-1+dir,1);
+  selMon(dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'));
 }
 
 function selMon(ym){
   selMonth=ym;
   const days=Object.keys(byDate).filter(function(d){return d.startsWith(ym);}).sort();
   selDate=days.indexOf(todayISO())>=0?todayISO():(days[0]||ym+'-01');
-  renderPills();renderCal();renderDay();renderZoom();
+  renderMonthNav();renderCal();renderDay();renderZoom();
 }
 
 function renderCal(){
@@ -517,7 +532,7 @@ function renderCal(){
 
 function selDay(iso){
   selDate=iso; const ym=iso.slice(0,7);
-  if(ym!==selMonth){selMonth=ym;renderPills();}
+  if(ym!==selMonth){selMonth=ym;renderMonthNav();}
   renderCal();renderDay();renderZoom();
 }
 function changeDay(dir){
@@ -535,6 +550,20 @@ function groupSlots(rows){
     if(r[9]&&!map[k].descs[r[2]])map[k].descs[r[2]]=r[9];
   }
   return Object.values(map).sort(function(a,b){return(a.i||'99').localeCompare(b.i||'99');});
+}
+
+// Botão "Entrar na aula" para a linha do tempo (só quando o slot tem transmissão)
+function slotLinkHtml(recs){
+  let hasTr=false, link='', meet=false;
+  for(const r of recs){
+    if(!r[4].toLowerCase().includes('transmiss'))continue;
+    hasTr=true;
+    if(!link&&r[11])link=r[11].trim();
+    if(isMeetRow(r))meet=true;
+  }
+  if(!hasTr)return '';
+  if(!link)return '<span class="tag tlink off"><i class="ti ti-link-off"></i>Sem link</span>';
+  return '<a class="tag tlink'+(meet?' meet':'')+'" href="'+esc(link)+'" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Entrar na aula</a>';
 }
 
 function renderDay(){
@@ -583,6 +612,7 @@ function renderDay(){
         const qty=v.qtd>1?' \xd7'+v.qtd:'';
         tags+='<span class="tag '+info.c+'"><i class="ti '+info.i+'"></i>'+esc(info.l)+qty+locBadge+'</span>';
       }
+      tags+=slotLinkHtml(s.recs);
       const descEntries=Object.entries(s.descs||{});
       const stipHtml=descEntries.length?'<div class="stip">'+descEntries.map(function(de){return'<strong>'+esc(de[0])+'</strong>'+esc(de[1]);}).join('<br><br>')+'</div>':'';
       return '<div class="slot">'+stipHtml+'<span class="stime"><span class="speri">'+periodIcons(s.i)+'</span>'+esc(s.i||'\u2014')+'</span><div class="sbar" style="background:'+col+'"></div><div><div class="scurso">'+esc(s.c||'\u2014')+'</div><div class="stags">'+tags+'</div></div><span class="ssala">'+esc(roomLabel(s.u,s.a))+'</span></div>';
@@ -796,6 +826,7 @@ function renderAllAccounts(){
 // ── Inicialização ──────────────────────────────────────────────────────────
 renderAllAccounts();
 renderAllMeetAccounts();
+renderMonthNav();
 renderCal();
 loadData(true);
 setInterval(function(){loadData(false);}, REFRESH_MS);
