@@ -50,6 +50,18 @@ body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-h
 .cd.sel{background:var(--green)!important;color:#071a12!important;font-weight:600}
 .cd.sel::after{display:none}
 .cd.tod{color:var(--blue)}
+/* Plantões: A = vermelho | B = azul */
+.cd.pa:hover:not(.om){background:var(--rdim);color:var(--red)}
+.cd.pb:hover:not(.om){background:var(--bdim);color:var(--blue)}
+.cd.sel.pa{background:var(--red)!important;color:#1f0707!important}
+.cd.sel.pb{background:var(--blue)!important;color:#06122a!important}
+.plegend{display:flex;gap:12px;margin-top:10px;font-size:10px;color:var(--t3)}
+.plegend span{display:inline-flex;align-items:center;gap:5px}
+.plegend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.plantao{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;margin-left:10px;vertical-align:middle;letter-spacing:0}
+.plantao i{font-size:13px}
+.plantao.a{background:var(--rdim);color:var(--red)}
+.plantao.b{background:var(--bdim);color:var(--blue)}
 .main{overflow-y:auto;padding:20px;background:var(--bg);display:flex;flex-direction:column;gap:16px}
 .dnav{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .dtitle{font-size:20px;font-weight:600;letter-spacing:-.02em}
@@ -224,6 +236,7 @@ body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-h
         <div class="sbl">Calendário</div>
         <div class="mnav" id="mnav"></div>
         <div class="cgrid" id="cgrid"></div>
+        <div class="plegend"><span><i style="background:var(--red)"></i>Plantão A</span><span><i style="background:var(--blue)"></i>Plantão B</span></div>
       </div>
     </aside>
     <main class="main">
@@ -394,6 +407,7 @@ function recInfo(rec) {
   if (r.includes('microfone') && (r.includes('bast')||r.includes('de m\u00e3o')||r.includes('de mao'))) return {i:'ti-microphone-2', c:'tmic', l:'Microfone de M\u00e3o'};
   if (r.includes('podcast'))     return {i:'ti-brand-apple-podcast', c:'tpod', l:'Microfone Podcast'};
   if ((r.includes('c\u00e2mera')||r.includes('camera')) && r.includes('trip')) return {i:'ti-video', c:'tcam', l:'C\u00e2mera Trip\u00e9'};
+  if (r.includes('cabo')||r.includes('hdmi')||r.includes('displayport')) return {i:'ti-plug-connected', c:'tmon', l:rec};
   if (r.includes('notebook'))    return {i:'ti-device-laptop', c:'tnb', l:'Notebook'};
   if (r.includes('tv extra'))    return {i:'ti-device-tv',     c:'ttv', l:'TV Extra'};
   if (r.includes('transmiss'))   return {i:'ti-broadcast',     c:'ttr', l:'Transmiss\u00e3o'};
@@ -457,6 +471,16 @@ const WDAYS=['Dom','Seg','Ter','Qua','Qui','Sex','S\u00e1b'];
 const WFULL=['Domingo','Segunda-feira','Ter\u00e7a-feira','Quarta-feira','Quinta-feira','Sexta-feira','S\u00e1bado'];
 const MLBL=['','Janeiro','Fevereiro','Mar\u00e7o','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const COLORS=['#2dd4a0','#5b9cf6','#c4b5fd','#fb923c','#fcd34d','#f472b6','#34d399','#60a5fa'];
+
+// ── Plantões (alternam todo dia) ───────────────────────────────────────────
+// Referência: 27/11/2026 = Plantão B. Dias pares de distância = B, ímpares = A.
+const PLANTAO_REF='2026-11-27', PLANTAO_REF_TIPO='B';
+function plantaoOf(iso){
+  const a=iso.split('-'), b=PLANTAO_REF.split('-');
+  const diff=Math.round((Date.UTC(+a[0],+a[1]-1,+a[2])-Date.UTC(+b[0],+b[1]-1,+b[2]))/86400000);
+  const par=((diff%2)+2)%2===0;
+  return par?PLANTAO_REF_TIPO:(PLANTAO_REF_TIPO==='B'?'A':'B');
+}
 
 function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -525,7 +549,9 @@ function renderCal(){
     let cls='cd';
     if(isSel)cls+=' sel'; else if(hd)cls+=' hd';
     if(isT&&!isSel)cls+=' tod';
-    h+='<button class="'+cls+'" onclick="selDay(\''+iso+'\')">'+d+'</button>';
+    const pl=plantaoOf(iso);
+    cls+=' p'+pl.toLowerCase();
+    h+='<button class="'+cls+'" title="Plant\u00e3o '+pl+'" onclick="selDay(\''+iso+'\')">'+d+'</button>';
   }
   document.getElementById('cgrid').innerHTML=h;
 }
@@ -571,7 +597,9 @@ function renderDay(){
   const p=selDate.split('-'), y=+p[0], m=+p[1], d=+p[2];
   const dow=new Date(y,m-1,d).getDay();
   const flabel=selFilter==='Todos'?'':' \u2014 '+selFilter;
-  document.getElementById('dtitle').textContent=d+' de '+MLBL[m]+' de '+y;
+  const pl=plantaoOf(selDate);
+  document.getElementById('dtitle').innerHTML=d+' de '+MLBL[m]+' de '+y+
+    '<span class="plantao '+pl.toLowerCase()+'"><i class="ti ti-shield-half-filled"></i>Plant\u00e3o '+pl+'</span>';
   document.getElementById('dsub').textContent=WFULL[dow]+flabel+(rows.length===0?' \u2014 sem agendamentos com recursos':'');
 
   let nb=0,nbLoc=0,tv=0,tr=0;
