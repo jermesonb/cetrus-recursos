@@ -68,6 +68,37 @@ body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-h
 .ckbtn .ckext{margin-left:auto;font-size:13px;color:var(--t3)}
 .ckbtn:hover{border-color:var(--green);background:var(--gdim);color:var(--green)}
 .ckbtn:hover .ckext{color:var(--green)}
+.sins{margin-top:5px;font-size:10px;color:var(--t3);display:flex;align-items:center;gap:4px;opacity:.85}
+.sins i{font-size:11px}
+
+/* Chamados (Slack) */
+.chm-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.chm-hd .sbl{margin-bottom:0;display:flex;align-items:center;gap:6px}
+.chm-hd .sbl i{font-size:14px;color:var(--green)}
+.chm-day{font-size:10px;color:var(--t3);font-family:'DM Mono',monospace}
+.chm-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rs);padding:3px;margin-bottom:10px}
+.chm-tab{background:transparent;border:none;color:var(--t3);font:500 11px 'DM Sans',sans-serif;padding:6px 4px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.chm-tab b{font:500 10px 'DM Mono',monospace;padding:1px 6px;border-radius:10px;background:var(--bg3);color:var(--t2)}
+.chm-tab:hover{color:var(--t1)}
+.chm-tab.active{background:var(--bg3);color:var(--t1)}
+#chtab-abertos.has b{background:var(--rdim);color:var(--red)}
+#chtab-resolvidos.active b{background:var(--gdim);color:var(--green)}
+.chm-list{display:flex;flex-direction:column;gap:6px;max-height:440px;overflow-y:auto;padding-right:2px}
+.chc{background:var(--bg3);border:1px solid var(--bd);border-left:3px solid var(--red);border-radius:var(--rs);padding:8px 10px;cursor:pointer;transition:border-color .15s}
+.chc.ok{border-left-color:var(--green)}
+.chc:hover{border-color:var(--bd2)}
+.chc-top{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--t3);font-family:'DM Mono',monospace}
+.chc-loc{color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.chc-old{background:var(--adim);color:var(--amber);padding:1px 6px;border-radius:10px;flex-shrink:0}
+.chc-desc{font-size:12px;color:var(--t1);margin:4px 0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.chc.exp .chc-desc{-webkit-line-clamp:unset;display:block}
+.chc-meta{font-size:10px;color:var(--t3)}
+.chc-more{display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);font-size:11px;color:var(--t2);gap:3px;flex-direction:column}
+.chc.exp .chc-more{display:flex}
+.chc-more span{color:var(--t3)}
+.chc-more a{color:var(--blue);text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-top:2px}
+.chm-empty{text-align:center;color:var(--t3);font-size:12px;padding:18px 8px}
+.chm-empty i{display:block;font-size:22px;margin-bottom:6px}
 .ckbtn:focus-visible,.pbtn:focus-visible,.mnbtn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 /* Cabeçalho da linha do tempo: filtro de período + relógio */
 .tlhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -287,6 +318,14 @@ body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-h
         <div class="plegend"><span><i style="background:var(--red)"></i>Plantão A</span><span><i style="background:var(--blue)"></i>Plantão B</span></div>
         <a class="ckbtn" href="https://checklist-itops.netlify.app/" target="_blank" rel="noopener"><i class="ti ti-checklist"></i>IT - Checklist<i class="ti ti-external-link ckext"></i></a>
       </div>
+      <div class="sbs chm">
+        <div class="chm-hd"><div class="sbl"><i class="ti ti-headset"></i>Chamados</div><span class="chm-day" id="chamDia"></span></div>
+        <div class="chm-tabs">
+          <button class="chm-tab active" id="chtab-abertos" onclick="setChamTab('abertos')">Não resolvidos <b id="chn-abertos">0</b></button>
+          <button class="chm-tab" id="chtab-resolvidos" onclick="setChamTab('resolvidos')">Resolvidos <b id="chn-resolvidos">0</b></button>
+        </div>
+        <div class="chm-list" id="chamBody"></div>
+      </div>
     </aside>
     <main class="main">
       <div class="dnav">
@@ -352,7 +391,7 @@ body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-h
 // • Ativo: só entram linhas marcadas (TRUE). Desmarcou = some do dashboard.
 // • Linhas sem Data são ignoradas.
 // ════════════════════════════════════════════════════════════════════════════
-const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRaYNzG_nOreKzn6M5wyM2m_UkO9HLLoghHGAg8EKwPdJpJM-C2DDa1eJaeX0UUtNGQfyC3lMRAux72/pub?output=csv';
+const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRaYNzG_nOreKzn6M5wyM2m_UkO9HLLoghHGAg8EKwPdJpJM-C2DDa1eJaeX0UUtNGQfyC3lMRAux72/pub?gid=0&single=true&output=csv';
 const REFRESH_MS = 5 * 60 * 1000;   // recarrega a planilha a cada 5 minutos
 
 let DATA = [];
@@ -393,6 +432,7 @@ function rowsFromCSV(txt){
   if(!rows.length)return [];
   const head=rows[0].map(function(h){return String(h).trim().toLowerCase();});
   const iAtivo=head.indexOf('ativo');
+  const iIns=head.indexOf('inserido em');
   const out=[];
   for(const r of rows.slice(1)){
     const g=function(i){return String(r[i]==null?'':r[i]).trim();};
@@ -404,7 +444,8 @@ function rowsFromCSV(txt){
       d, g(1), g(2), g(3), g(4),
       isNaN(qtd)||g(5)===''?1:qtd,
       truthy(g(6))?1:0,
-      g(7), g(8), g(9), g(10), g(11)
+      g(7), g(8), g(9), g(10), g(11),
+      iIns>=0?g(iIns):''
     ]);
   }
   return out;
@@ -424,6 +465,19 @@ function setStatus(ok,msg){
   document.getElementById('livebadge').classList.toggle('err',!ok);
   document.getElementById('livetxt').textContent=ok?'Ao vivo':'Sem conexão';
   document.getElementById('lupd').textContent=msg;
+}
+// "Inserido em" (coluna preenchida pelo Apps Script da planilha)
+function parseIns(v){
+  const s=String(v||'').trim(); if(!s)return 0;
+  let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if(m){let y=+m[3]; if(y<100)y+=2000; return new Date(y,+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime();}
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if(m)return new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime();
+  return 0;
+}
+function fmtIns(t){
+  const d=new Date(t), p=function(n){return String(n).padStart(2,'0');};
+  return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' \u00e0s '+p(d.getHours())+':'+p(d.getMinutes());
 }
 function hhmm(d){return d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
 
@@ -452,6 +506,7 @@ async function loadData(first){
     }
   }finally{
     loading=false; btn.classList.remove('spin');
+    loadChamados();
   }
 }
 
@@ -671,7 +726,7 @@ function setFilter(f){
   renderDay(); renderZoom();
 }
 
-function renderAll(){renderMonthNav();renderCal();renderDay();renderZoom();}
+function renderAll(){renderMonthNav();renderCal();renderDay();renderZoom();renderChamados();}
 
 // ── Navegação compacta de mês (‹ Mês Ano ›) ────────────────────────────────
 function renderMonthNav(){
@@ -715,7 +770,7 @@ function renderCal(){
 function selDay(iso){
   selDate=iso; const ym=iso.slice(0,7);
   if(ym!==selMonth){selMonth=ym;renderMonthNav();}
-  renderCal();renderDay();renderZoom();
+  renderCal();renderDay();renderZoom();renderChamados();
 }
 function changeDay(dir){
   const p=selDate.split('-'), dt=new Date(+p[0],+p[1]-1,+p[2]+dir);
@@ -729,6 +784,7 @@ function groupSlots(rows){
     const k=r[1]+'|'+r[2]+'|'+r[3];
     if(!map[k])map[k]={a:r[1],c:r[2],i:r[3],u:r[10],recs:[],descs:{}};
     map[k].recs.push(r);
+    const ti=parseIns(r[12]); if(ti&&(!map[k].insT||ti<map[k].insT))map[k].insT=ti;
     if(r[9]&&!map[k].descs[r[2]])map[k].descs[r[2]]=r[9];
   }
   return Object.values(map).sort(function(a,b){return(a.i||'99').localeCompare(b.i||'99');});
@@ -805,8 +861,9 @@ function renderDay(){
       tags+=slotLinkHtml(s.recs);
       const descEntries=Object.entries(s.descs||{});
       const stipHtml=descEntries.length?'<div class="stip">'+descEntries.map(function(de){return'<strong>'+esc(de[0])+'</strong>'+esc(de[1]);}).join('<br><br>')+'</div>':'';
+      const insHtml=s.insT?'<div class="sins"><i class="ti ti-clock-plus"></i>Inserido em '+fmtIns(s.insT)+'</div>':'';
       const liveHtml=s.live?'<span class="livebadge"><span class="ldot"></span>Acontecendo agora</span>':'';
-      return '<div class="slot'+(s.live?' live':'')+'">'+stipHtml+'<div class="tcol"><span class="stime"><span class="speri">'+periodIcons(s.i)+'</span>'+esc(s.i||'\u2014')+'</span>'+seqMini(s.c)+'</div><div class="sbar" style="background:'+(s.live?'var(--green)':col)+'"></div><div><div class="scrow"><div class="scurso">'+esc(s.c||'\u2014')+'</div>'+liveHtml+'</div><div class="stags">'+tags+'</div></div><span class="ssala">'+esc(roomLabel(s.u,s.a))+'</span></div>';
+      return '<div class="slot'+(s.live?' live':'')+'">'+stipHtml+'<div class="tcol"><span class="stime"><span class="speri">'+periodIcons(s.i)+'</span>'+esc(s.i||'\u2014')+'</span>'+seqMini(s.c)+'</div><div class="sbar" style="background:'+(s.live?'var(--green)':col)+'"></div><div><div class="scrow"><div class="scurso">'+esc(s.c||'\u2014')+'</div>'+liveHtml+'</div><div class="stags">'+tags+'</div>'+insHtml+'</div><span class="ssala">'+esc(roomLabel(s.u,s.a))+'</span></div>';
     }).join('');
   }
 
@@ -1012,6 +1069,94 @@ function renderAllAccounts(){
       '<div class="arow zmono"><i class="ti ti-lock"></i><strong>'+esc(info.p)+'</strong><button class="cpbtn" onclick="copyText(\''+info.p.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\',this)">copiar</button></div>'+
       '</div>';
   }).join('');
+}
+
+
+// ════════════════════════════════════════════════════════════════════════════
+// CHAMADOS (Slack #suporte-ti-aulas) — aba "Chamados" da planilha, publicada como CSV
+// Colunas: ID | Data | Hora | Colaborador | Atendimento | Local | Origem | Descrição |
+//          Período | Setor | Status (Aberto/Resolvido) | Resolvido por | Resolvido em | Link
+// Preenchida automaticamente pelo Apps Script (slack-chamados.gs).
+// Deixe vazio enquanto a aba não estiver publicada: o painel avisa "não configurado".
+// ════════════════════════════════════════════════════════════════════════════
+const CHAMADOS_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRaYNzG_nOreKzn6M5wyM2m_UkO9HLLoghHGAg8EKwPdJpJM-C2DDa1eJaeX0UUtNGQfyC3lMRAux72/pub?gid=824643904&single=true&output=csv';
+let CHAMADOS = [], chamLoaded = false, chamErr = false, chamTab = 'abertos';
+
+function normH(h){return String(h==null?'':h).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();}
+function chamadosFromCSV(txt){
+  const rows=Papa.parse(txt,{skipEmptyLines:true}).data;
+  if(!rows.length)return [];
+  const head=rows[0].map(normH);
+  const ix=function(n){return head.indexOf(n);};
+  const C={id:ix('id'),data:ix('data'),hora:ix('hora'),colab:ix('colaborador'),atend:ix('atendimento'),
+    local:ix('local'),origem:ix('origem'),desc:ix('descricao'),periodo:ix('periodo'),setor:ix('setor'),
+    status:ix('status'),resPor:ix('resolvido por'),resEm:ix('resolvido em'),link:ix('link')};
+  const out=[];
+  for(const r of rows.slice(1)){
+    const g=function(k){return C[k]>=0?String(r[C[k]]==null?'':r[C[k]]).trim():'';};
+    const iso=toISO(g('data'));
+    if(!iso)continue;
+    out.push({id:g('id'),iso:iso,hora:g('hora').slice(0,5),colab:g('colab'),atend:g('atend'),local:g('local'),
+      origem:g('origem'),desc:g('desc'),periodo:g('periodo'),setor:g('setor'),
+      res:normH(g('status')).indexOf('resolv')===0,resPor:g('resPor'),resEm:g('resEm'),link:g('link')});
+  }
+  return out;
+}
+function setChamTab(t){chamTab=t;renderChamados();}
+function chamCard(c){
+  const carry=c.iso!==selDate;
+  const dd=c.iso.slice(8,10)+'/'+c.iso.slice(5,7);
+  const safeLink=/^https:\/\//.test(c.link)?c.link:'';
+  const det=[];
+  if(c.origem)det.push('<div><span>Origem:</span> '+esc(c.origem)+'</div>');
+  if(c.atend)det.push('<div><span>Atendimento:</span> '+esc(c.atend)+'</div>');
+  if(c.periodo)det.push('<div><span>Per\u00edodo:</span> '+esc(c.periodo)+'</div>');
+  if(c.res&&(c.resPor||c.resEm))det.push('<div><span>Resolvido:</span> '+esc((c.resPor||'')+(c.resEm?' \u2014 '+c.resEm:''))+'</div>');
+  if(safeLink)det.push('<a href="'+esc(safeLink)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()"><i class="ti ti-brand-slack"></i>Abrir no Slack</a>');
+  return '<div class="chc'+(c.res?' ok':'')+'" onclick="this.classList.toggle(\'exp\')">'+
+    '<div class="chc-top">'+(carry&&!c.res?'<span class="chc-old">de '+dd+'</span>':'')+'<span>'+esc(c.hora||'--:--')+'</span><span class="chc-loc">'+esc(c.local||'\u2014')+'</span></div>'+
+    '<div class="chc-desc">'+esc(c.desc||c.origem||'\u2014')+'</div>'+
+    '<div class="chc-meta">'+esc(c.colab||'\u2014')+(c.setor?' \u00b7 '+esc(c.setor):'')+'</div>'+
+    '<div class="chc-more">'+det.join('')+'</div></div>';
+}
+function renderChamados(){
+  const box=document.getElementById('chamBody'); if(!box)return;
+  const dia=selDate?selDate.slice(8,10)+'/'+selDate.slice(5,7):'';
+  document.getElementById('chamDia').textContent=dia?'dia '+dia:'';
+  document.getElementById('chtab-abertos').classList.toggle('active',chamTab==='abertos');
+  document.getElementById('chtab-resolvidos').classList.toggle('active',chamTab==='resolvidos');
+  // Não resolvidos: do dia + pendentes de dias anteriores (ficam sinalizados "de dd/mm")
+  const abertos=CHAMADOS.filter(function(c){return !c.res&&c.iso<=selDate;})
+    .sort(function(a,b){return (a.iso+a.hora).localeCompare(b.iso+b.hora);});
+  // Resolvidos: só os do dia selecionado
+  const resolvidos=CHAMADOS.filter(function(c){return c.res&&c.iso===selDate;})
+    .sort(function(a,b){return b.hora.localeCompare(a.hora);});
+  document.getElementById('chn-abertos').textContent=abertos.length;
+  document.getElementById('chn-resolvidos').textContent=resolvidos.length;
+  document.getElementById('chtab-abertos').classList.toggle('has',abertos.length>0);
+  if(!CHAMADOS_CSV){box.innerHTML='<div class="chm-empty"><i class="ti ti-plug-off"></i>Fonte dos chamados ainda n\u00e3o configurada.</div>';return;}
+  if(!chamLoaded){box.innerHTML='<div class="chm-empty"><i class="ti ti-loader-2"></i>'+(chamErr?'N\u00e3o foi poss\u00edvel carregar os chamados.':'Carregando chamados\u2026')+'</div>';return;}
+  const list=chamTab==='abertos'?abertos:resolvidos;
+  if(!list.length){
+    box.innerHTML=chamTab==='abertos'
+      ?'<div class="chm-empty"><i class="ti ti-circle-check"></i>Nenhum chamado em aberto</div>'
+      :'<div class="chm-empty"><i class="ti ti-inbox"></i>Nenhum chamado resolvido em '+dia+'</div>';
+    return;
+  }
+  box.innerHTML=list.map(chamCard).join('');
+}
+async function loadChamados(){
+  if(!CHAMADOS_CSV){renderChamados();return;}
+  try{
+    const res=await fetch(CHAMADOS_CSV+(CHAMADOS_CSV.indexOf('?')>=0?'&':'?')+'t='+Date.now(),{cache:'no-store'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const txt=await res.text();
+    if(txt.trim().charAt(0)==='<')throw new Error('A aba n\u00e3o devolveu CSV');
+    CHAMADOS=chamadosFromCSV(txt); chamLoaded=true; chamErr=false;
+  }catch(err){
+    console.error('Erro ao carregar chamados:',err); chamErr=true;
+  }
+  renderChamados();
 }
 
 // ── Inicialização ──────────────────────────────────────────────────────────
