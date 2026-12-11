@@ -432,7 +432,7 @@ function rowsFromCSV(txt){
   if(!rows.length)return [];
   const head=rows[0].map(function(h){return String(h).trim().toLowerCase();});
   const iAtivo=head.indexOf('ativo');
-  const iIns=head.indexOf('atualizo em');
+  const iIns=head.indexOf('inserido em');
   const out=[];
   for(const r of rows.slice(1)){
     const g=function(i){return String(r[i]==null?'':r[i]).trim();};
@@ -466,7 +466,7 @@ function setStatus(ok,msg){
   document.getElementById('livetxt').textContent=ok?'Ao vivo':'Sem conexão';
   document.getElementById('lupd').textContent=msg;
 }
-// "Atualizado em" (coluna preenchida pelo Apps Script da planilha)
+// "Inserido em" (coluna preenchida pelo Apps Script da planilha)
 function parseIns(v){
   const s=String(v||'').trim(); if(!s)return 0;
   let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
